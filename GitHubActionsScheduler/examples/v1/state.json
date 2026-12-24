@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "generation": 3,
+  "revision": 8,
+  "schedules": [
+    {
+      "id": "check-001",
+      "nextRunAtUtc": "2026-12-13T00:20:00+00:00",
+      "timeZoneId": "Tokyo Standard Time",
+      "lastEvaluatedAtUtc": "2026-12-13T00:17:00+00:00",
+      "lastDispatchedAtUtc": "2026-12-13T00:17:00+00:00",
+      "lastResult": "Dispatched",
+      "retryScheduledAtUtc": null
+    },
+    {
+      "id": "daily-002",
+      "nextRunAtUtc": null,
+      "timeZoneId": "Tokyo Standard Time",
+      "lastEvaluatedAtUtc": null,
+      "lastDispatchedAtUtc": null,
+      "lastResult": null,
+      "retryScheduledAtUtc": null
+    }
+  ],
+  "reservations": [
+    {
+      "decisionId": "00000000-0000-4000-8000-000000000001",
+      "taskId": "check-001",
+      "target": {
+        "repository": {
+          "host": "github.example.com",
+          "repository": "example/project"
+        },
+        "workflow": "check.yml",
+        "ref": "main"
+      },
+      "reservedAtUtc": "2026-12-13T00:17:00+00:00",
+      "expiresAtUtc": "2026-12-13T00:27:00+00:00",
+      "status": "Dispatched",
+      "scheduledAtUtc": "2026-12-13T00:15:00+00:00",
+      "requestId": null,
+      "runId": 5000000001
+    }
+  ],
+  "trackedRuns": [
+    {
+      "decisionId": "00000000-0000-4000-8000-000000000001",
+      "target": {
+        "repository": {
+          "host": "github.example.com",
+          "repository": "example/project"
+        },
+        "workflow": "check.yml",
+        "ref": "main"
+      },
+      "runId": 5000000001
+    }
+  ],
+  "rateLimits": [],
+  "pendingHistory": [],
+  "processedRequestIds": [],
+  "lastStartedAtUtc": "2026-12-13T00:17:00+00:00",
+  "lastSucceededAtUtc": "2026-12-13T00:17:03+00:00"
+}

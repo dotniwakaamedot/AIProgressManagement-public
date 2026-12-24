@@ -1,0 +1,287 @@
+<Window x:Class="Kanban.GUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Kanban.GUI"
+        Title="Issue ボード" Width="1420" Height="810" MinWidth="760" MinHeight="510"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" Background="#F2F5F8"
+        FontFamily="Segoe UI, Yu Gothic UI" FontSize="14" Foreground="#182A3A">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Muted" Color="#54667C"/>
+        <SolidColorBrush x:Key="Teal" Color="#036B63"/>
+        <Style x:Key="ViewMode" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Face" Background="White" CornerRadius="6" Padding="12,7">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#CCE9E5"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="{StaticResource Teal}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#EFF6F6"/>
+            <Setter Property="Foreground" Value="{StaticResource Teal}"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Face" Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#CCE9E5"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#B7DCD7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Cursor" Value="Arrow"/>
+                                <Setter Property="Foreground" Value="#637183"/>
+                                <Setter Property="FontWeight" Value="Normal"/>
+                                <Setter TargetName="Face" Property="Background" Value="#EEF1F5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBlock" x:Key="Label">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,16,0,5"/>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Face" BorderBrush="#DEE5ED" BorderThickness="2" CornerRadius="9"
+                                Background="White" Margin="0,0,0,9" Padding="10,9" Cursor="Hand">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" Value="Visible">
+                                <Setter TargetName="Face" Property="Margin" Value="0,0,20,9"/>
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="BorderBrush" Value="#88B9B7"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#F1FFFB"/>
+                                <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Teal}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Face" Property="BorderBrush" Value="#245FB8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Status" TargetType="TextBlock">
+            <Setter Property="Text" Value="{Binding StatusLabel}"/>
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsStale, RelativeSource={RelativeSource AncestorType=Window}}" Value="True"/>
+                        <Condition Binding="{Binding Detail}" Value="ready"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Text" Value="実行条件を再確認"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+        <local:LabelColor x:Key="LabelColor"/>
+        <Style x:Key="Labels" TargetType="ItemsControl">
+            <Setter Property="ItemsSource" Value="{Binding Labels}"/>
+            <Setter Property="ItemsPanel">
+                <Setter.Value><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></Setter.Value>
+            </Setter>
+            <Setter Property="ItemTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <Border CornerRadius="9" Background="#EDF1F5" Padding="6,2" Margin="0,0,4,5">
+                            <DockPanel>
+                                <Ellipse Fill="{Binding Color, Converter={StaticResource LabelColor}}"
+                                         Width="10" Height="10" Stroke="#34000000" Margin="0,0,4,0"/>
+                                <TextBlock Text="{Binding Name}" FontSize="12" TextWrapping="Wrap"/>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="Card">
+            <StackPanel>
+                <DockPanel>
+                    <Border DockPanel.Dock="Right" CornerRadius="4" Padding="5,2">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#EFF2F6"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Priority}" Value="high">
+                                        <Setter Property="Background" Value="#FFE0D7"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Priority}" Value="low">
+                                        <Setter Property="Background" Value="#DBEBFF"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding PriorityLabel}" FontSize="12"/>
+                    </Border>
+                    <TextBlock Text="{Binding NumberLabel}" Foreground="{StaticResource Muted}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <TextBlock Text="{Binding Title}" Margin="0,8,0,12" FontSize="15" FontWeight="SemiBold"
+                           TextWrapping="Wrap" MaxHeight="66" LineHeight="22" LineStackingStrategy="BlockLineHeight"
+                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                <ItemsControl Style="{StaticResource Labels}"/>
+                <TextBlock Style="{StaticResource Status}" FontSize="13" Foreground="{StaticResource Muted}"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+    <DockPanel Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Window}}">
+        <Border DockPanel.Dock="Top" Background="White" BorderBrush="#D7E0E9" BorderThickness="0,0,0,1" Padding="20,14">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#FFF0CF" CornerRadius="5" Padding="9,5" VerticalAlignment="Center">
+                        <TextBlock x:Name="Connection" Text="デモ · 未接続" Foreground="#7F4D0B" FontWeight="SemiBold" FontSize="13" MaxWidth="210" TextTrimming="CharacterEllipsis"/>
+                    </Border>
+                    <ComboBox x:Name="Scenario" Width="145" Margin="12,0" Padding="8,6"
+                              AutomationProperties.Name="模擬データの表示例" VerticalContentAlignment="Center"
+                              SelectionChanged="ScenarioChanged">
+                        <ComboBoxItem Content="共通データ" Tag="default"/>
+                        <ComboBoxItem Content="分岐と合流" Tag="graph"/>
+                        <ComboBoxItem Content="読み込み中" Tag="loading"/>
+                        <ComboBoxItem Content="取得失敗" Tag="error"/>
+                        <ComboBoxItem Content="空の一覧" Tag="empty"/>
+                        <ComboBoxItem Content="長文・多数" Tag="many"/>
+                        <ComboBoxItem Content="送信中" Tag="sending"/>
+                    </ComboBox>
+                    <Button x:Name="Refresh" Content="再読み込み" Click="RefreshClicked"/>
+                </StackPanel>
+                <Border DockPanel.Dock="Left" CornerRadius="10" Background="{StaticResource Teal}"
+                        Width="42" Height="42" Margin="0,0,12,0">
+                    <Path Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Data="M0,0 h5 v19 h-5 Z M8,0 h5 v11 h-5 Z M16,0 h5 v15 h-5 Z"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Issue ボード" Foreground="{StaticResource Muted}" FontSize="13"/>
+                    <TextBlock x:Name="RepositoryName" FontSize="21" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Right" Width="308" Background="White" BorderBrush="#D7E0E9" BorderThickness="1,0,0,0">
+            <Grid Margin="17,18,12,16">
+                <TextBlock x:Name="Placeholder" Text="カードを選択すると詳細を表示します。" TextWrapping="Wrap"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                <DockPanel x:Name="Details" Visibility="Collapsed">
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <Button x:Name="Request" Content="AI に実装を依頼" IsEnabled="False" Click="RequestClicked" Margin="0,14,0,6" Padding="10,10"/>
+                        <TextBlock x:Name="Hint" Text="デモでは実行依頼を送信できません。" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="13"/>
+                    </StackPanel>
+                    <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="0,0,5,0">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding PriorityLabel}" Foreground="{StaticResource Muted}"/>
+                                <TextBlock x:Name="DetailNumber" Foreground="{StaticResource Teal}" FontWeight="SemiBold"/>
+                            </DockPanel>
+                            <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,12"/>
+                            <ItemsControl Style="{StaticResource Labels}"/>
+                            <WrapPanel Margin="0,2,0,12">
+                                <Button x:Name="EditLabels" Content="ラベルを編集" IsEnabled="False" Click="EditLabelsClicked"/>
+                                <Button x:Name="ManageLabels" Content="リポジトリで管理" IsEnabled="False" Click="EditLabelsClicked" Margin="5,0,0,0"/>
+                            </WrapPanel>
+                            <Border Background="#F2F5F8" Padding="12,10" CornerRadius="7">
+                                <StackPanel>
+                            <TextBlock Style="{StaticResource Status}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="74"/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel TextElement.Foreground="{StaticResource Muted}">
+                                            <TextBlock Text="Issue"/><TextBlock Text="実行"/>
+                                            <TextBlock Text="実装結果"/><TextBlock Text="PR"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding IssueLabel}"/><TextBlock Text="{Binding RunLabel}"/>
+                                            <TextBlock Text="{Binding ResultLabel}"/><TextBlock Text="{Binding PrLabel}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{Binding Attempt}" Foreground="{StaticResource Muted}"/>
+                            <TextBlock Style="{StaticResource Label}" Text="指定実行 · AI に実装を依頼"/>
+                            <TextBlock x:Name="Eligibility" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="Explanation" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource Label}" Text="通常選定 · 定期実行を含む"/>
+                            <TextBlock x:Name="Automatic" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Tracking}" TextWrapping="Wrap" Foreground="{StaticResource Teal}"/>
+                            <TextBlock Style="{StaticResource Label}" Text="GitHub で開く"/>
+                            <UniformGrid x:Name="Links" Columns="2" Margin="-3,0">
+                                <Button Tag="run" Click="LinkClicked" Margin="3"/>
+                                <Button Tag="question" Click="LinkClicked" Margin="3"/>
+                                <Button Tag="result" Click="LinkClicked" Margin="3"/>
+                                <Button Tag="pr" Click="LinkClicked" Margin="3"/>
+                                <Button x:Name="IssueLink" Tag="issue" Click="LinkClicked" Margin="3" Visibility="Collapsed"/>
+                                <Button x:Name="RequestLink" Tag="request" Click="LinkClicked" Margin="3" Visibility="Collapsed"/>
+                            </UniformGrid>
+                            <TextBlock x:Name="LinkError" TextWrapping="Wrap" Foreground="#913B2D"/>
+                            <TextBlock Style="{StaticResource Label}" Text="依存関係 · 未完了の先行 Issue"/>
+                            <TextBlock Text="{Binding Dependencies}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Relations}" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource Label}" Text="本文"/>
+                            <TextBlock Text="{Binding Body}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </Border>
+        <DockPanel Margin="14,14,14,8">
+            <WrapPanel DockPanel.Dock="Top" Margin="5,0,5,12">
+                <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                    <RadioButton x:Name="KanbanMode" Style="{StaticResource ViewMode}" Content="カンバン" IsChecked="True"/>
+                    <RadioButton x:Name="OrderMode" Style="{StaticResource ViewMode}" Content="おすすめ実行順" Margin="3,0,0,0"/>
+                </StackPanel>
+                <TextBlock x:Name="Summary" Margin="0,6" Foreground="{StaticResource Muted}"
+                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            </WrapPanel>
+            <StackPanel x:Name="FilterBar" DockPanel.Dock="Top" Orientation="Horizontal" Margin="5,0,5,8">
+                <TextBlock Text="ラベル" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                <ComboBox x:Name="LabelFilter" DisplayMemberPath="Name" SelectedValuePath="Id" Width="204"
+                          Margin="10,0,6,0" Padding="6,4" VerticalContentAlignment="Center"
+                          SelectionChanged="FilterChanged" AutomationProperties.Name="ラベルで絞り込む"/>
+                <Button Content="解除" Click="ClearFilter" Padding="10,4"/>
+                <TextBlock x:Name="FilterCount" VerticalAlignment="Center" Margin="8,0" Foreground="{StaticResource Muted}"/>
+            </StackPanel>
+            <Grid>
+                <ScrollViewer x:Name="KanbanView" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                    <UniformGrid x:Name="Columns" Rows="1" Columns="5" MinWidth="930"/>
+                </ScrollViewer>
+                <local:OrderGraph x:Name="Graph" Visibility="Collapsed"/>
+            </Grid>
+        </DockPanel>
+    </DockPanel>
+</Window>

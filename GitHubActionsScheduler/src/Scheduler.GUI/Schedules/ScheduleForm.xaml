@@ -1,0 +1,126 @@
+<UserControl x:Class="Scheduler.GUI.Schedules.ScheduleForm"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="Margin" Value="0,2,0,6" />
+            <Setter Property="MaxDropDownHeight" Value="260" />
+        </Style>
+        <Style x:Key="TimePart" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Width" Value="68" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="Margin" Value="0,2,0,8" />
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Margin="0,0,10,0">
+        <WrapPanel>
+            <CheckBox x:Name="Enabled" Content="有効" VerticalAlignment="Center" Margin="0,0,24,0" />
+            <CheckBox x:Name="CatchUp" Content="停止中の予定を最新の1回にまとめて回収" />
+        </WrapPanel>
+        <TextBlock Margin="0,8,0,0" Text="名称" />
+        <TextBox x:Name="TaskName" AutomationProperties.Name="名称" />
+        <TextBlock Text="リポジトリ" />
+        <DockPanel>
+            <Button DockPanel.Dock="Right" x:Name="FetchOptions" Margin="8,2,0,6" Content="GitHub から取得"
+                    Click="FetchOptions_Click" />
+            <ComboBox x:Name="Repository" DisplayMemberPath="Name" SelectionChanged="Repository_Changed"
+                      AutomationProperties.Name="リポジトリ" />
+        </DockPanel>
+        <TextBlock x:Name="Limit" Margin="0,0,0,6" TextWrapping="Wrap" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,8,0">
+                <TextBlock Text="Workflow ファイル名" />
+                <ComboBox x:Name="Workflow" IsEditable="True" TextSearch.TextPath="File"
+                          IsTextSearchCaseSensitive="True" AutomationProperties.Name="Workflow ファイル名">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding File}" />
+                                <TextBlock Text="{Binding Name}" Foreground="DimGray" FontSize="12" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="Ref（ブランチ／タグ）" />
+                <ComboBox x:Name="Ref" IsEditable="True" TextSearch.TextPath="Name"
+                          IsTextSearchCaseSensitive="True" AutomationProperties.Name="Ref">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Width="84" Foreground="DimGray">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="ブランチ" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsTag}" Value="True">
+                                                    <Setter Property="Text" Value="タグ" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+        </Grid>
+        <TextBlock x:Name="LookupStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <WrapPanel Margin="0,10,0,6">
+            <RadioButton x:Name="Interval" Content="一定間隔" Margin="0,0,20,0" />
+            <RadioButton x:Name="Daily" Content="毎日" />
+        </WrapPanel>
+        <StackPanel x:Name="IntervalPanel">
+            <WrapPanel>
+                <ComboBox x:Name="Amount" IsEditable="True" Width="100" AutomationProperties.Name="間隔" />
+                <ComboBox x:Name="Unit" Width="80" Margin="4,2,0,8" Padding="5" SelectedIndex="0"
+                          AutomationProperties.Name="間隔の単位">
+                    <ComboBoxItem Content="分" />
+                    <ComboBoxItem Content="時間" />
+                </ComboBox>
+            </WrapPanel>
+            <WrapPanel Margin="0,0,0,6">
+                <CheckBox x:Name="SpecifyFirst" Content="初回日時を指定" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsChecked, ElementName=SpecifyFirst}">
+                    <DatePicker x:Name="FirstDate" Width="160" Language="ja-JP" VerticalAlignment="Center"
+                                Margin="0,0,8,4" AutomationProperties.Name="初回の日付" />
+                    <ComboBox x:Name="FirstHour" Style="{StaticResource TimePart}" AutomationProperties.Name="初回の時" />
+                    <TextBlock Text="：" VerticalAlignment="Center" />
+                    <ComboBox x:Name="FirstMinute" Style="{StaticResource TimePart}" AutomationProperties.Name="初回の分" />
+                </StackPanel>
+                <TextBlock Text="現地時刻・指定なしは1間隔後" Margin="10,0,0,0" VerticalAlignment="Center" />
+            </WrapPanel>
+        </StackPanel>
+        <StackPanel x:Name="DailyPanel">
+            <WrapPanel>
+                <TextBlock Text="毎日の現地時刻" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ComboBox x:Name="DailyHour" Style="{StaticResource TimePart}" AutomationProperties.Name="毎日の時" />
+                <TextBlock Text="：" VerticalAlignment="Center" />
+                <ComboBox x:Name="DailyMinute" Style="{StaticResource TimePart}" AutomationProperties.Name="毎日の分" />
+            </WrapPanel>
+        </StackPanel>
+        <DockPanel Margin="0,4,0,0">
+            <Button x:Name="FetchInputs" DockPanel.Dock="Left" Click="FetchInputs_Click" Content="入力項目を取得" />
+            <TextBlock x:Name="InputStatus" TextWrapping="Wrap" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite" Text="選択した Workflow と Ref の Inputs を取得します。" />
+        </DockPanel>
+        <TextBlock x:Name="ScheduleWarning" Foreground="#963C10" TextWrapping="Wrap" Visibility="Collapsed" />
+        <TextBlock Text="秘密情報やトークンは入力しないでください。設定は平文で保存されます。"
+                   FontWeight="SemiBold" TextWrapping="Wrap" />
+        <StackPanel x:Name="InputFields" />
+        <Expander x:Name="JsonPanel" Header="Inputs（JSON で編集）" Margin="0,4,0,0" IsExpanded="True">
+            <TextBox x:Name="Inputs" MinHeight="54" MaxHeight="150" AcceptsReturn="True" TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Inputs" />
+        </Expander>
+    </StackPanel>
+</UserControl>

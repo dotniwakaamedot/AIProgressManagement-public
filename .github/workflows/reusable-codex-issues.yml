@@ -1,0 +1,75 @@
+name: Reusable Codex issue worker
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: auto
+      issue_number:
+        type: string
+      request_id:
+        type: string
+      max_issues:
+        description: Maximum issues per run (1, 2 or 3)
+        type: number
+        default: 3
+      runner_label:
+        description: Custom label for the Windows x64 self-hosted Runner
+        type: string
+        default: codex-issue
+      recovery_url:
+        description: Optional URL for the caller's recovery guide
+        type: string
+
+permissions: {}
+concurrency:
+  group: codex-issue-worker
+  cancel-in-progress: false
+
+jobs:
+  # Each call returns exclusions only after recording a safe outcome.
+  first:
+    uses: ./.github/workflows/process-codex-issue.yml
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+      pull-requests: write
+    with:
+      mode: ${{ inputs.mode }}
+      issue_number: ${{ inputs.issue_number }}
+      request_id: ${{ inputs.request_id }}
+      runner_label: ${{ inputs.runner_label }}
+      recovery_url: ${{ inputs.recovery_url }}
+      max_issues: ${{ inputs.max_issues }}
+
+  second:
+    needs: first
+    if: ${{ !cancelled() && inputs.mode == 'auto' && needs.first.result == 'success' && needs.first.outputs.next_exclusions != '' }}
+    uses: ./.github/workflows/process-codex-issue.yml
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+      pull-requests: write
+    with:
+      runner_label: ${{ inputs.runner_label }}
+      recovery_url: ${{ inputs.recovery_url }}
+      max_issues: ${{ inputs.max_issues }}
+      exclusions: ${{ needs.first.outputs.next_exclusions }}
+
+  third:
+    needs: second
+    if: ${{ !cancelled() && inputs.mode == 'auto' && needs.second.result == 'success' && needs.second.outputs.next_exclusions != '' }}
+    uses: ./.github/workflows/process-codex-issue.yml
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+      pull-requests: write
+    with:
+      runner_label: ${{ inputs.runner_label }}
+      recovery_url: ${{ inputs.recovery_url }}
+      max_issues: ${{ inputs.max_issues }}
+      exclusions: ${{ needs.second.outputs.next_exclusions }}

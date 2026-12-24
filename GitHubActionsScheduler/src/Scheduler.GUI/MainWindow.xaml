@@ -1,0 +1,32 @@
+<Window x:Class="Scheduler.GUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GitHub Actions Scheduler" Width="1120" Height="720"
+        MinWidth="680" MinHeight="440" FontSize="14"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock FontSize="21" FontWeight="SemiBold" Text="GitHub Actions Scheduler" />
+            <TextBlock Margin="0,4,0,0" TextWrapping="Wrap"
+                       Text="一覧の「再読込」で実行枠を取得します。画面を閉じても登録済みの Windows タスクは維持されます。" />
+            <TextBlock x:Name="ConfigurationWarning" Foreground="#963C10" TextWrapping="Wrap" Visibility="Collapsed"
+                       Text="接続設定が無効です。GAS_GH_PATH と GAS_GITHUB_HOST を設定し、再起動してください。登録・有効化・送信はできません。" />
+        </StackPanel>
+        <TabControl x:Name="Sections" Padding="16">
+            <TabItem Header="スケジュール設定" Padding="12,6">
+                <ContentControl x:Name="EditorHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <StackPanel x:Name="Startup" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="StartupNotice" TextWrapping="Wrap" Text="設定を読み込んでいます…" />
+                        <WrapPanel Margin="0,16,0,0">
+                            <Button Padding="12,5" x:Name="Retry" Click="Load_Click" Content="再読込" />
+                            <Button Padding="12,5" Margin="8,0" x:Name="Initialize" Click="Load_Click" Content="初回のみ空の保存先を初期化" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ContentControl>
+            </TabItem>
+            <TabItem Header="監視と操作" Padding="12,6">
+                <ContentControl x:Name="MonitorHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

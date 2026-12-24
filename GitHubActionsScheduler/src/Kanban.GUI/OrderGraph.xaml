@@ -1,0 +1,80 @@
+<UserControl x:Class="Kanban.GUI.OrderGraph"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="Accent" Color="#036B63"/>
+        <Style x:Key="Node" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Card.Title}"/>
+            <Setter Property="ToolTip" Value="{Binding Card.Title}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Face" Background="White" BorderBrush="#CFDAE5"
+                                CornerRadius="9" BorderThickness="2" Padding="11,9">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Text="{Binding Card.PriorityLabel}" DockPanel.Dock="Right"
+                                               Foreground="#54667C" FontSize="12" VerticalAlignment="Center"/>
+                                    <Border x:Name="Badge" Background="{StaticResource Accent}" CornerRadius="4"
+                                            Padding="7,2" Margin="0,0,8,0" DockPanel.Dock="Left">
+                                        <TextBlock Text="{Binding Badge}" Foreground="White" FontWeight="SemiBold" FontSize="12"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Card.NumberLabel}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock Text="{Binding Card.Title}" Margin="0,6,0,5" Height="40"
+                                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                                           LineHeight="20" LineStackingStrategy="BlockLineHeight"/>
+                                <TextBlock x:Name="State" Text="{Binding State}" Foreground="#89500F"
+                                           FontSize="13" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Card.CanRequest}" Value="True">
+                                <Setter TargetName="State" Property="Foreground" Value="{StaticResource Accent}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Rank}" Value="{x:Null}">
+                                <Setter TargetName="Badge" Property="Background" Value="#637183"/>
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="BorderBrush" Value="#88B9B7"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#F1FFFB"/>
+                                <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Face" Property="BorderBrush" Value="#245FB8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <TextBlock x:Name="Message" VerticalAlignment="Center" HorizontalAlignment="Center"
+                   TextWrapping="Wrap" Foreground="#54667C"/>
+        <DockPanel x:Name="Diagram">
+            <DockPanel DockPanel.Dock="Top" Margin="4,0,4,6">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Content="−" Click="ZoomOut" AutomationProperties.Name="縮小"/>
+                    <Button x:Name="Zoom" Content="100%" Click="ResetZoom" Margin="3,0" ToolTip="等倍に戻す"/>
+                    <Button Content="＋" Click="ZoomIn" AutomationProperties.Name="拡大"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,10,0">
+                    <TextBlock x:Name="Heading" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="矢印は先行 → 後続。同じ段階では依頼候補、優先度、作成の古い順で提案します。"
+                               TextWrapping="Wrap" Foreground="#54667C" FontSize="13" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
+            <ScrollViewer x:Name="Viewport" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Canvas x:Name="Surface" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <Canvas.LayoutTransform>
+                        <ScaleTransform x:Name="Scale"/>
+                    </Canvas.LayoutTransform>
+                </Canvas>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

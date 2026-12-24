@@ -1,0 +1,32 @@
+name: Codex issue worker
+run-name: ${{ inputs.mode == 'targeted' && format('codex-targeted {0} {1}', inputs.issue_number, inputs.request_id) || 'Codex issue worker' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: auto or targeted
+        type: string
+        default: auto
+      issue_number:
+        description: Issue number (targeted only)
+        type: string
+      request_id:
+        description: New lowercase UUID v4 (targeted only)
+        type: string
+
+permissions: {}
+
+jobs:
+  worker:
+    uses: ./.github/workflows/reusable-codex-issues.yml
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+      pull-requests: write
+    with:
+      mode: ${{ github.event_name == 'schedule' && 'auto' || inputs.mode }}
+      issue_number: ${{ inputs.issue_number }}
+      request_id: ${{ inputs.request_id }}
+      recovery_url: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}/README.md#再実行と復旧

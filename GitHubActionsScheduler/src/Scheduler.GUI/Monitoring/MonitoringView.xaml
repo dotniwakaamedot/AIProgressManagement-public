@@ -1,0 +1,122 @@
+<UserControl x:Class="Scheduler.GUI.Monitoring.MonitoringView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Margin" Value="0,4,8,4"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Padding" Value="10,5"/>
+        </Style>
+        <Style x:Key="Detail" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,4,0,6"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="6,5"/>
+            <Setter Property="Margin" Value="0,4,0,6"/>
+            <Setter Property="DisplayMemberPath" Value="Title"/>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <Button x:Name="Refresh" DockPanel.Dock="Right" Click="Refresh_Click" Content="再読み込み"/>
+            <TextBlock x:Name="Notice" VerticalAlignment="Center" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+        <TabControl x:Name="Pages" Padding="10">
+            <TabItem Header="接続と手動実行">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="スケジュール" FontWeight="SemiBold"/>
+                        <ComboBox x:Name="Schedules" AutomationProperties.Name="スケジュール"
+                                  SelectionChanged="ScheduleChanged"/>
+                        <TextBlock x:Name="SelectedTarget" Style="{StaticResource Detail}"/>
+                        <Button x:Name="Diagnose" HorizontalAlignment="Left" Content="gh の接続を確認"
+                                Click="Diagnose_Click"/>
+                        <TextBlock x:Name="Diagnosis" Style="{StaticResource Detail}"/>
+                        <Separator Margin="0,6"/>
+                        <TextBlock Text="手動実行も定期実行と同じ上限と予約を確認します。次回の定期予定は変わりません。"
+                                   Style="{StaticResource Detail}"/>
+                        <WrapPanel>
+                            <CheckBox x:Name="ConfirmManual" Content="実行対象を確認した" Margin="0,0,16,0"
+                                      VerticalAlignment="Center" Checked="UpdateActions" Unchecked="UpdateActions"/>
+                            <Button x:Name="Execute" Content="今すぐ実行" Click="Execute_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="実行履歴">
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <TextBlock VerticalAlignment="Center" Text="判定日（UTC）"/>
+                        <DatePicker x:Name="Day" VerticalAlignment="Center" Margin="4,0,10,0"
+                                    AutomationProperties.Name="判定日" SelectedDateChanged="DayChanged"/>
+                        <Button x:Name="ReadHistory" Content="表示" Click="ReadHistory_Click"/>
+                    </WrapPanel>
+                    <DataGrid x:Name="History" AutomationProperties.Name="実行履歴（UTC）"
+                              IsReadOnly="True" AutoGenerateColumns="False" HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal" RowHeight="30" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="名称" Binding="{Binding Name}"/>
+                            <DataGridTextColumn Header="判定（UTC）" Binding="{Binding Evaluated}"/>
+                            <DataGridTextColumn Header="予定（UTC）" Binding="{Binding Scheduled}"/>
+                            <DataGridTextColumn Header="起動" Binding="{Binding Trigger}"/>
+                            <DataGridTextColumn Header="判定結果" Binding="{Binding Result}"/>
+                            <DataGridTextColumn Header="理由" Binding="{Binding Reason}"/>
+                            <DataGridTextColumn Header="Run ID" Binding="{Binding RunId}"/>
+                            <DataGridTextColumn Header="実行状態" Binding="{Binding Run}"/>
+                            <DataGridTextColumn Header="最終結果" Binding="{Binding Final}"/>
+                            <DataGridTextColumn Header="保留の解決" Binding="{Binding Resolution}"/>
+                            <DataGridTextColumn Header="実行枠" Binding="{Binding Capacity}"/>
+                            <DataGridTextColumn Header="対象" Binding="{Binding Target}"/>
+                            <DataGridTextColumn Header="回収範囲（UTC）" Binding="{Binding Window}"/>
+                            <DataGridTextColumn Header="判定 ID" Binding="{Binding DecisionId}"/>
+                            <DataGridTextColumn Header="手動要求 ID" Binding="{Binding RequestId}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Windows タスク">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="実行環境（時刻は UTC）"/>
+                        <TextBlock x:Name="EnvironmentInfo" Style="{StaticResource Detail}"/>
+                        <Separator Margin="0,6"/>
+                        <TextBlock x:Name="TaskInfo" Style="{StaticResource Detail}"/>
+                        <WrapPanel>
+                            <Button x:Name="Register" Content="登録" Click="Task_Click"/>
+                            <Button x:Name="Enable" Content="有効化" Click="Task_Click"/>
+                            <Button x:Name="Disable" Content="無効化" Click="Task_Click"/>
+                            <CheckBox x:Name="ConfirmRemoval" Margin="8,0" VerticalAlignment="Center"
+                                      Content="登録を解除する" Checked="UpdateActions" Unchecked="UpdateActions"/>
+                            <Button x:Name="Unregister" Content="解除" Click="Task_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="保留の確認">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <WrapPanel>
+                            <Button x:Name="Inspect" Content="期限超過の予約を照合" Click="Inspect_Click"/>
+                            <TextBlock Text="時刻は UTC。候補だけで受理・未受理を判断できません。"
+                                       VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </WrapPanel>
+                        <ComboBox x:Name="Reviews" AutomationProperties.Name="期限超過の予約"
+                                  SelectionChanged="ReviewChanged"/>
+                        <TextBlock x:Name="ReviewInfo" Style="{StaticResource Detail}"/>
+                        <ComboBox x:Name="Candidates" AutomationProperties.Name="Run 候補"
+                                  SelectionChanged="CandidateChanged"/>
+                        <TextBlock Text="根拠を確認できない場合は保留を維持してください。選択した理由を履歴に記録します。"
+                                   Style="{StaticResource Detail}"/>
+                        <RadioButton x:Name="Link" Margin="0,4" Checked="UpdateActions" Unchecked="UpdateActions"/>
+                        <RadioButton x:Name="NotAccepted" Margin="0,4" Checked="UpdateActions" Unchecked="UpdateActions"/>
+                        <Button x:Name="Resolve" HorizontalAlignment="Left" Content="確認結果を記録" Click="Resolve_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

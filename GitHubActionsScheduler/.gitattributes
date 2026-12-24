@@ -1,0 +1,5 @@
+# 配布ファイルは publish 時のバイト列を保持する。
+/bin/*.exe binary
+/bin/*.dll binary
+/bin/*.json -text whitespace=cr-at-eol
+/bin/YamlDotNet.LICENSE.txt -text

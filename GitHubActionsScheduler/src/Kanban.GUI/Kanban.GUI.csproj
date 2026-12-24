@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kanban.GUI.Tests" />
+    <ProjectReference Include="../Kanban.Dispatch/Kanban.Dispatch.csproj" />
+    <ProjectReference Include="../Kanban.Read/Kanban.Read.csproj" />
+    <EmbeddedResource Include="../../../tests/kanban/cases.json" LogicalName="DemoCases" />
+  </ItemGroup>
+</Project>

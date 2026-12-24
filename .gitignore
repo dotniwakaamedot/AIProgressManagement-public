@@ -1,0 +1,11 @@
+/.worktrees/
+/.agent-progress/
+/docs/agent-runs/
+/.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+*.log
+.vs/

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "generation": 3,
+  "schedules": [
+    {
+      "id": "check-001",
+      "name": "定期チェック",
+      "enabled": true,
+      "target": {
+        "repository": {
+          "host": "github.example.com",
+          "repository": "example/project"
+        },
+        "workflow": "check.yml",
+        "ref": "main"
+      },
+      "schedule": {
+        "type": "interval",
+        "intervalMinutes": 5,
+        "firstRunAtUtc": "2026-12-13T00:00:00+00:00"
+      },
+      "catchUp": true,
+      "inputs": {
+        "mode": "check",
+        "verbose": false
+      }
+    },
+    {
+      "id": "daily-002",
+      "name": "日次集計",
+      "enabled": false,
+      "target": {
+        "repository": {
+          "host": "github.example.com",
+          "repository": "example/project"
+        },
+        "workflow": "report.yml",
+        "ref": "main"
+      },
+      "schedule": {
+        "type": "daily",
+        "localTime": "09:00:00"
+      },
+      "catchUp": false,
+      "inputs": {}
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "repository": {
+    "host": "github.example.com",
+    "repository": "example/project"
+  },
+  "runs": [
+    {
+      "id": 5000000001,
+      "workflow": "check.yml",
+      "ref": "main",
+      "createdAtUtc": "2026-12-13T00:17:00+00:00",
+      "status": "InProgress",
+      "jobs": [
+        {
+          "id": 6000000001,
+          "status": "InProgress",
+          "conclusion": null
+        }
+      ],
+      "conclusion": null
+    }
+  ]
+}

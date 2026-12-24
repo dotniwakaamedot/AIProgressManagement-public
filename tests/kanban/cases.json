@@ -1,0 +1,342 @@
+{
+  "version": 1,
+  "repository": "demo/tasks",
+  "ref": "main",
+  "workflow": "codex-issues.yml",
+  "worker": [
+    {
+      "id": "target", "row": 1,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","higher_priority":[7]},
+      "expected": {"selected":[42],"reason":"eligible"}
+    },
+    {
+      "id": "manual", "row": 1,
+      "input": {"mode":"auto","issue_number":"","request_id":"","ordered_candidates":[7,42,43,44]},
+      "expected": {"selected":[7,42,43],"reason":"auto"}
+    },
+    {
+      "id": "schedule", "row": 1,
+      "input": {"mode":"auto","issue_number":"","request_id":"","event":"schedule","ordered_candidates":[7,42,43,44]},
+      "expected": {"selected":[7,42,43],"reason":"auto"}
+    },
+    {
+      "id": "mixed", "row": 2,
+      "input": {"mode":"auto","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc"},
+      "expected": {"selected":[],"reason":"invalid_mode"}
+    },
+    {
+      "id": "missing", "row": 2,
+      "input": {"mode":"targeted","issue_number":"","request_id":"12345678-1234-4123-8123-123456789abc"},
+      "expected": {"selected":[],"reason":"invalid_issue"}
+    },
+    {
+      "id": "invalid", "row": 2,
+      "input": {"mode":"targeted","issue_number":"042","request_id":"12345678-1234-4123-8123-123456789abc"},
+      "expected": {"selected":[],"reason":"invalid_issue"}
+    },
+    {
+      "id": "overflow", "row": 2,
+      "input": {"mode":"targeted","issue_number":"2147483648","request_id":"12345678-1234-4123-8123-123456789abc"},
+      "expected": {"selected":[],"reason":"invalid_issue"}
+    },
+    {
+      "id": "bad-id", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"bad"},
+      "expected": {"selected":[],"reason":"invalid_request"}
+    },
+    {
+      "id": "denied", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","permission":"triage"},
+      "expected": {"selected":[],"reason":"forbidden"}
+    },
+    {
+      "id": "wrong-ref", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","ref":"test"},
+      "expected": {"selected":[],"reason":"wrong_ref"}
+    },
+    {
+      "id": "pull", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","is_pr":true},
+      "expected": {"selected":[],"reason":"not_issue"}
+    },
+    {
+      "id": "closed", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","issue":"closed"},
+      "expected": {"selected":[],"reason":"closed"}
+    },
+    {
+      "id": "not-ready", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","ready":false},
+      "expected": {"selected":[],"reason":"not_ready"}
+    },
+    {
+      "id": "parent", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","children":[34]},
+      "expected": {"selected":[],"reason":"parent"}
+    },
+    {
+      "id": "blocked", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","blocked_by":[21]},
+      "expected": {"selected":[],"reason":"blocked"}
+    },
+    {
+      "id": "unknown-edges", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","complete":false},
+      "expected": {"selected":[],"reason":"incomplete"}
+    },
+    {
+      "id": "existing-pr", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","pr":"open"},
+      "expected": {"selected":[],"reason":"pr_exists"}
+    },
+    {
+      "id": "existing-branch", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","branch":true},
+      "expected": {"selected":[],"reason":"branch_exists"}
+    },
+    {
+      "id": "hold", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","held":true},
+      "expected": {"selected":[],"reason":"held"}
+    },
+    {
+      "id": "answer", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","held":true,"recheck":true},
+      "expected": {"selected":[42],"reason":"recheck"}
+    },
+    {
+      "id": "late-block", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","before_publish":{"blocked_by":[21]}},
+      "expected": {"selected":[42],"reason":"ineligible","publish":false}
+    },
+    {
+      "id": "race", "row": 3,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","held":true,"owner":{"event":"schedule","run_id":701,"attempt":1,"number":42}},
+      "expected": {"selected":[],"reason":"held","actual_run_id":701,"actual_attempt":1}
+    },
+    {
+      "id": "duplicate", "row": 3,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","claim":{"request_id":"12345678-1234-4123-8123-123456789abc","run_id":702,"attempt":1}},
+      "expected": {"selected":[],"reason":"duplicate"}
+    },
+    {
+      "id": "rerun", "row": 3,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","attempt":2},
+      "expected": {"selected":[],"reason":"rerun"}
+    },
+    {
+      "id": "targeted-schedule", "row": 2,
+      "input": {"mode":"targeted","issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","event":"schedule"},
+      "expected": {"selected":[],"reason":"invalid_mode"}
+    }
+  ],
+  "dispatch": [
+    {
+      "id": "accept", "row": 1,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"accepted","run_id":702,"candidates":[{"run_id":702,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc"}]},
+      "expected": {"posts":1,"state":"accepted","run_id":702,"attempt":1}
+    },
+    {
+      "id": "refusal", "row": 2,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"rejected","candidates":[]},
+      "expected": {"posts":1,"state":"rejected","run_id":null,"attempt":null}
+    },
+    {
+      "id": "clicks", "row": 3,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"accepted","run_id":702,"candidates":[{"run_id":702,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc"}],"clicks":2},
+      "expected": {"posts":1,"state":"accepted","run_id":702,"attempt":1}
+    },
+    {
+      "id": "rerun", "row": 3,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"accepted","run_id":702,"candidates":[{"run_id":702,"attempt":2,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc"}]},
+      "expected": {"posts":1,"state":"rerun","run_id":702,"attempt":2}
+    },
+    {
+      "id": "cancel", "row": 4,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"missing_id","candidates":[{"run_id":702,"attempt":1,"status":"completed","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc","conclusion":"cancelled","jobs":[]}]},
+      "expected": {"posts":1,"state":"cancelled","run_id":702,"attempt":1}
+    },
+    {
+      "id": "lost", "row": 5,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"lost","candidates":[]},
+      "expected": {"posts":1,"state":"unknown","run_id":null,"attempt":null}
+    },
+    {
+      "id": "recover", "row": 5,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"lost","candidates":[{"run_id":702,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc"},{"run_id":703,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc","workflow":"other.yml"}]},
+      "expected": {"posts":1,"state":"accepted","run_id":702,"attempt":1}
+    },
+    {
+      "id": "wrong-ref", "row": 5,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"lost","candidates":[{"run_id":702,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc","ref":"other"}]},
+      "expected": {"posts":1,"state":"unknown","run_id":null,"attempt":null}
+    },
+    {
+      "id": "foreign", "row": 5,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"lost","candidates":[{"run_id":702,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc","repository":"demo/other"}]},
+      "expected": {"posts":1,"state":"unknown","run_id":null,"attempt":null}
+    },
+    {
+      "id": "multiple", "row": 5,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"lost","candidates":[{"run_id":702,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc"},{"run_id":703,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc"}]},
+      "expected": {"posts":1,"state":"unknown","run_id":null,"attempt":null}
+    },
+    {
+      "id": "known", "row": 5,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"accepted","run_id":702,"candidates":[{"run_id":702,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc"},{"run_id":703,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc"}]},
+      "expected": {"posts":1,"state":"accepted","run_id":702,"attempt":1}
+    },
+    {
+      "id": "restart", "row": 5,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"saved_only","candidates":[]},
+      "expected": {"posts":0,"state":"unknown","run_id":null,"attempt":null}
+    },
+    {
+      "id": "no-save", "row": 5,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"save_failed","candidates":[]},
+      "expected": {"posts":0,"state":"not_sent","run_id":null,"attempt":null}
+    },
+    {
+      "id": "page-failure", "row": 5,
+      "input": {"issue_number":"42","request_id":"12345678-1234-4123-8123-123456789abc","response":"lost","candidates":[{"run_id":702,"attempt":1,"status":"queued","title":"codex-targeted 42 12345678-1234-4123-8123-123456789abc"}],"complete":false},
+      "expected": {"posts":1,"state":"unknown","run_id":null,"attempt":null}
+    }
+  ],
+  "cards": [
+    {
+      "id": "idle", "row": 1,
+      "input": {"number":41,"title":"設定を保存する","body":"入力した設定を次回の起動時に復元する。","priority":"high","issue":"open","run":"none","result":"none","pr":"none","links":{}},
+      "expected": {"column":"unstarted","detail":"ready","can_request":true,"reason":"eligible"}
+    },
+    {
+      "id": "not-ready", "row": 2,
+      "input": {"number":42,"title":"設計を確認する","body":"担当者の合意後に許可ラベルを付ける。","priority":"low","issue":"open","run":"none","result":"none","pr":"none","ready":false,"links":{}},
+      "expected": {"column":"unstarted","detail":"not_ready","can_request":false,"reason":"not_ready"}
+    },
+    {
+      "id": "dependency", "row": 2,
+      "input": {"number":43,"title":"先行作業を待つ","body":"共通の型を定義する #21 の完了後に実装する。","priority":"medium","issue":"open","run":"none","result":"none","pr":"none","blocked_by":[21],"links":{}},
+      "expected": {"column":"unstarted","detail":"blocked","can_request":false,"reason":"blocked"}
+    },
+    {
+      "id": "incomplete", "row": 2,
+      "input": {"number":44,"title":"依存関係を取得できない","body":"依存情報の取得エラーを確認する。","priority":"medium","issue":"open","run":"none","result":"none","pr":"none","complete":false,"links":{}},
+      "expected": {"column":"review","detail":"incomplete","can_request":false,"reason":"incomplete"}
+    },
+    {
+      "id": "held", "row": 2,
+      "input": {"number":45,"title":"保留理由を確認する","body":"手動で保留した項目を調査する。","priority":"medium","issue":"open","run":"none","result":"none","pr":"none","held":true,"links":{}},
+      "expected": {"column":"review","detail":"held","can_request":false,"reason":"held"}
+    },
+    {
+      "id": "recheck", "row": 2,
+      "input": {"number":46,"title":"有効な回答を受け取った","body":"確認質問に対する新しい回答を再評価する。","priority":"medium","issue":"open","run":"success","result":"question","pr":"none","held":true,"recheck":true,"run_id":1046,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1046/attempts/1","result":"https://github.com/demo/tasks/issues/46#issuecomment-346","question":"https://github.com/demo/tasks/issues/46#issuecomment-346"}},
+      "expected": {"column":"review","detail":"answered","can_request":true,"reason":"eligible"}
+    },
+    {
+      "id": "rejected", "row": 2,
+      "input": {"number":47,"title":"選定で対象外になった","body":"対象外の理由を Actions のログで確認する。","priority":"medium","issue":"open","run":"success","result":"ineligible","pr":"none","run_id":1047,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1047/attempts/1"}},
+      "expected": {"column":"review","detail":"ineligible","can_request":false,"reason":"ineligible"}
+    },
+    {
+      "id": "accepted", "row": 3,
+      "input": {"number":48,"title":"依頼を受け付けた","body":"受付後、初回の照合前に表示を確認する。","priority":"medium","issue":"open","run":"accepted","result":"none","pr":"none","request_id":"12345678-1234-4123-8123-123456789abc","run_id":1048,"attempt":null,"links":{"run":"https://github.com/demo/tasks/actions/runs/1048"}},
+      "expected": {"column":"queued","detail":"accepted","can_request":false,"reason":"active"}
+    },
+    {
+      "id": "checking", "row": 3,
+      "input": {"number":49,"title":"実行の進捗を確認する","body":"対象のジョブが特定できるまで進捗を確認中と表示する。","priority":"medium","issue":"open","run":"checking","result":"none","pr":"none","held":true,"run_id":1049,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1049/attempts/1"}},
+      "expected": {"column":"queued","detail":"checking","can_request":false,"reason":"active"}
+    },
+    {
+      "id": "evaluating", "row": 3,
+      "input": {"number":50,"title":"要件を判定している","body":"分類ステップの実行中に要件判定と表示する。","priority":"medium","issue":"open","run":"evaluating","result":"none","pr":"none","held":true,"run_id":1050,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1050/attempts/1"}},
+      "expected": {"column":"working","detail":"evaluating","can_request":false,"reason":"active"}
+    },
+    {
+      "id": "implementing", "row": 3,
+      "input": {"number":51,"title":"変更を実装している","body":"対象の実装ステップとカードを照合する。","priority":"medium","issue":"open","run":"implementing","result":"none","pr":"none","held":true,"run_id":1051,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1051/attempts/1"}},
+      "expected": {"column":"working","detail":"implementing","can_request":false,"reason":"active"}
+    },
+    {
+      "id": "waiting", "row": 4,
+      "input": {"number":52,"title":"専用 Runner を待つ","body":"Runner が停止している間の待機状態を表示する。","priority":"medium","issue":"open","run":"queued","result":"none","pr":"none","run_id":1052,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1052/attempts/1"}},
+      "expected": {"column":"queued","detail":"queued","can_request":false,"reason":"active"}
+    },
+    {
+      "id": "cancelled", "row": 4,
+      "input": {"number":53,"title":"待機中に取り消された","body":"着手前に実行を取り消した場合の復旧先を表示する。","priority":"medium","issue":"open","run":"cancelled","result":"none","pr":"none","run_id":1053,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1053/attempts/1"}},
+      "expected": {"column":"review","detail":"cancelled","can_request":false,"reason":"cancelled"}
+    },
+    {
+      "id": "lost", "row": 5,
+      "input": {"number":54,"title":"応答が届かない","body":"通信断後の依頼を自動で再送しない。","priority":"medium","issue":"open","run":"unknown","result":"none","pr":"none","request_id":"12345678-1234-4123-8123-123456789abc","links":{}},
+      "expected": {"column":"review","detail":"unknown","can_request":false,"reason":"unknown"}
+    },
+    {
+      "id": "empty", "row": 6,
+      "input": {"number":55,"title":"実行成功でも処理対象を確認できない","body":"対象の処理結果がない場合は確認を促す。","priority":"medium","issue":"open","run":"success","result":"none","pr":"none","run_id":1055,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1055/attempts/1"}},
+      "expected": {"column":"review","detail":"unknown","can_request":false,"reason":"unknown"}
+    },
+    {
+      "id": "question", "row": 6,
+      "input": {"number":56,"title":"入力条件について回答が必要","body":"日付の入力形式を質問コメントで確認する。","priority":"medium","issue":"open","run":"success","result":"question","pr":"none","held":true,"run_id":1056,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1056/attempts/1","result":"https://github.com/demo/tasks/issues/56#issuecomment-356","question":"https://github.com/demo/tasks/issues/56#issuecomment-356"}},
+      "expected": {"column":"review","detail":"question","can_request":false,"reason":"question"}
+    },
+    {
+      "id": "unchanged", "row": 6,
+      "input": {"number":57,"title":"変更がなかった","body":"差分がない理由を結果コメントからたどる。","priority":"medium","issue":"open","run":"success","result":"no_changes","pr":"none","held":true,"run_id":1057,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1057/attempts/1","result":"https://github.com/demo/tasks/issues/57#issuecomment-357"}},
+      "expected": {"column":"review","detail":"no_changes","can_request":false,"reason":"no_changes"}
+    },
+    {
+      "id": "failed", "row": 6,
+      "input": {"number":58,"title":"テストで失敗した","body":"失敗したテストと変更案を確認する。","priority":"medium","issue":"open","run":"success","result":"test_failed","pr":"none","held":true,"run_id":1058,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1058/attempts/1","result":"https://github.com/demo/tasks/issues/58#issuecomment-358"}},
+      "expected": {"column":"review","detail":"test_failed","can_request":false,"reason":"test_failed"}
+    },
+    {
+      "id": "failure", "row": 6,
+      "input": {"number":59,"title":"処理に失敗した","body":"失敗したジョブを実行ログからたどる。","priority":"medium","issue":"open","run":"failure","result":"none","pr":"none","run_id":1059,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1059/attempts/1"}},
+      "expected": {"column":"review","detail":"failure","can_request":false,"reason":"failure"}
+    },
+    {
+      "id": "draft", "row": 7,
+      "input": {"number":60,"title":"変更をレビューする","body":"ドラフト PR の変更内容とテスト結果を確認する。","priority":"medium","issue":"open","run":"success","result":"published","pr":"draft","run_id":1060,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1060/attempts/1","result":"https://github.com/demo/tasks/issues/60#issuecomment-360","pr":"https://github.com/demo/tasks/pull/160"}},
+      "expected": {"column":"review","detail":"draft","can_request":false,"reason":"pr_exists"}
+    },
+    {
+      "id": "open-pr", "row": 7,
+      "input": {"number":61,"title":"承認を待つ","body":"レビュー担当者の判断が必要な PR を表示する。","priority":"medium","issue":"open","run":"none","result":"none","pr":"open","links":{"pr":"https://github.com/demo/tasks/pull/161"}},
+      "expected": {"column":"review","detail":"open_pr","can_request":false,"reason":"pr_exists"}
+    },
+    {
+      "id": "merged", "row": 7,
+      "input": {"number":62,"title":"統合後の Issue を確認する","body":"マージ済みで未完了の Issue を確認する。","priority":"medium","issue":"open","run":"none","result":"none","pr":"merged","links":{"pr":"https://github.com/demo/tasks/pull/162"}},
+      "expected": {"column":"review","detail":"merged_open","can_request":false,"reason":"merged_open"}
+    },
+    {
+      "id": "closed", "row": 7,
+      "input": {"number":63,"title":"Issue が閉じた","body":"クローズの反映を確認する。","priority":"medium","issue":"closed","run":"none","result":"none","pr":"merged","links":{"pr":"https://github.com/demo/tasks/pull/163"}},
+      "expected": {"column":"done","detail":"closed","can_request":false,"reason":"closed"}
+    },
+    {
+      "id": "reopened", "row": 7,
+      "input": {"number":64,"title":"再び開かれた Issue を確認する","body":"以前の実装結果と現在の状態を区別する。","priority":"medium","issue":"open","run":"none","result":"none","pr":"merged","reopened":true,"links":{"pr":"https://github.com/demo/tasks/pull/164"}},
+      "expected": {"column":"review","detail":"reopened","can_request":false,"reason":"reopened"}
+    },
+    {
+      "id": "closed-active", "row": 3,
+      "input": {"number":65,"title":"実装中のクローズを反映する","body":"実行中に対象の状態が変わった場合の表示を確認する。","priority":"medium","issue":"closed","run":"implementing","result":"none","pr":"none","held":true,"run_id":1065,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1065/attempts/1"}},
+      "expected": {"column":"done","detail":"closed","can_request":false,"reason":"closed"}
+    },
+    {
+      "id": "incomplete-active", "row": 3,
+      "input": {"number":66,"title":"取得途中の失敗を知らせる","body":"実行中に対象の状態が変わった場合の表示を確認する。","priority":"medium","issue":"open","run":"implementing","result":"none","pr":"none","held":true,"run_id":1066,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1066/attempts/1"},"complete":false},
+      "expected": {"column":"review","detail":"incomplete","can_request":false,"reason":"incomplete"}
+    },
+    {
+      "id": "pr-active", "row": 3,
+      "input": {"number":67,"title":"先に作られた PR を確認する","body":"実行中に対象の状態が変わった場合の表示を確認する。","priority":"medium","issue":"open","run":"implementing","result":"none","pr":"draft","held":true,"run_id":1067,"attempt":1,"request_id":"12345678-1234-4123-8123-123456789abc","links":{"run":"https://github.com/demo/tasks/actions/runs/1067/attempts/1","pr":"https://github.com/demo/tasks/pull/167"}},
+      "expected": {"column":"review","detail":"draft","can_request":false,"reason":"pr_exists"}
+    }
+  ]
+}

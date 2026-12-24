@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- タスク起動時に Main より先にコンソールが作成されるのを防ぐ。 -->
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Scheduler.Core/Scheduler.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "ai-workflow",
+      "check": "ai-workflow"
+    },
+    {
+      "name": "issue-goal",
+      "check": "issue-goal"
+    },
+    {
+      "name": "verification-review",
+      "check": "verification-review"
+    }
+  ]
+}

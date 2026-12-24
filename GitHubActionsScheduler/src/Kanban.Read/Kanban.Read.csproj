@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Scheduler.Core/Scheduler.Core.csproj" />
+    <InternalsVisibleTo Include="Kanban.Read.Tests" />
+  </ItemGroup>
+</Project>

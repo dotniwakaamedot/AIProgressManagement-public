@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "generation": 3,
+  "repositories": [
+    {
+      "repository": {
+        "host": "github.example.com",
+        "repository": "example/project"
+      },
+      "maxConcurrentJobs": 3,
+      "countQueuedJobs": true
+    }
+  ]
+}
